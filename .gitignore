@@ -1,0 +1,22 @@
+# Gradle / Android Studio
+.gradle/
+.kotlin/
+.idea/
+local.properties
+/build/
+**/build/
+/captures/
+*.iml
+.DS_Store
+
+# Build-Ergebnisse und eigene Signierschluessel niemals einchecken
+*.apk
+*.aab
+*.jks
+*.keystore
+# Ausnahme: der bewusst mitgelieferte, oeffentliche Debug-Schluessel (siehe README)
+!app/debug.keystore
+
+.env
+.env.*
+*.log

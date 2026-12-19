@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Android (Tests, Debug-APK, Release-Download)
+    runs-on: ubuntu-latest
+    # Schreibrecht nur, um die fertige APK als Download ("Release") anzuhängen. Kein Schlüssel nötig:
+    # GitHub stellt dafür automatisch einen temporären Token bereit.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Prüft zusätzlich die Prüfsumme des Gradle-Wrappers und cached Abhängigkeiten.
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit-Tests und Debug-APK
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+
+      - name: APK als Build-Artefakt hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOSAlarm-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      # Immer gleicher Download-Link: Repository -> Releases -> "SOS Alarm - neuester Build"
+      - name: APK als Release "latest" veröffentlichen
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk SOSAlarm.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest SOSAlarm.apk \
+            --target "$GITHUB_SHA" \
+            --title "SOS Alarm - neuester Build" \
+            --notes "Automatisch gebaut aus Commit ${GITHUB_SHA::7}. APK herunterladen und öffnen (Installation aus unbekannten Quellen erlauben)." \
+            --latest
+
+      # Lint blockiert die APK nicht; Befunde stehen im Bericht.
+      - name: Lint
+        continue-on-error: true
+        run: ./gradlew --no-daemon lintDebug
+
+      - name: Berichte hochladen (Lint, Tests)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/reports/tests/
+          if-no-files-found: ignore

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SOS Alarm</string>
+    <string name="widget_open_sos">SOS-App öffnen</string>
+    <string name="widget_description">Öffnet die SOS-App. Der Alarm wird erst durch Gedrückthalten in der App ausgelöst.</string>
+    <string name="quick_access_channel_name">SOS-Schnellzugriff</string>
+    <string name="quick_access_channel_description">Dauerhafte, leise Benachrichtigung zum schnellen Öffnen der SOS-App</string>
+    <string name="quick_access_text">Tippen, um die SOS-App zu öffnen</string>
+</resources>
